@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cockpit PCP — Parâmetros de Estoque e Alertas</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <!-- Única dependência externa: SheetJS para leitura/escrita de planilhas .xlsx/.csv -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img src="logo.png" alt="Fama — A qualidade faz a marca" class="brand-logo" />
+        </div>
+        <div class="brand-text">
+          <strong>Cockpit PCP</strong>
+          <span>Inteligência de Estoque</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-tela="cockpit" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Cockpit</span>
+        </button>
+        <button class="nav-btn" data-tela="parametros" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+          <span>Parâmetros</span>
+        </button>
+        <button class="nav-btn" data-tela="excecoes" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+          <span>Exceções</span>
+        </button>
+        <button class="nav-btn" data-tela="estoque" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/></svg>
+          <span>Estoque</span>
+        </button>
+        <button class="nav-btn" data-tela="alertas" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          <span>Alertas</span>
+          <em class="nav-badge" id="badge-alertas" hidden>0</em>
+        </button>
+        <button class="nav-btn" data-tela="usuarios" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <span>Usuários</span>
+        </button>
+        <button class="nav-btn" data-tela="dados" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.58 3 4 4.79 4 7s3.58 4 8 4 8-1.79 8-4-3.58-4-8-4zm0 6c-3.87 0-6-1.18-6-2s2.13-2 6-2 6 1.18 6 2-2.13 2-6 2zm-8 3v3c0 2.21 3.58 4 8 4s8-1.79 8-4v-3c-1.89 1.24-4.79 2-8 2s-6.11-.76-8-2zm0 5v3c0 2.21 3.58 4 8 4s8-1.79 8-4v-3c-1.89 1.24-4.79 2-8 2s-6.11-.76-8-2z"/></svg>
+          <span>Dados</span>
+        </button>
+        <button class="nav-btn" data-tela="regras" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.484.484 0 0 0 14.4 2h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L3.21 8.47a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <span>Regras</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-checklist" class="btn-ghost-sm" type="button" title="Acompanhar o que foi entregue nas 3 atividades">
+          Checklist (3 entregas)
+        </button>
+        <button id="btn-modo-demo" class="btn-ghost-sm" type="button" title="Simular falta de dados para testar os cards de pendência">
+          Modo demonstração
+        </button>
+        <button id="btn-tema" class="btn-ghost-sm" type="button" title="Alternar tema claro/escuro">
+          Tema escuro
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="titulo-tela">Cockpit</h1>
+          <p id="subtitulo-tela">Visão geral dos parâmetros de estoque, exceções e alertas</p>
+        </div>
+        <div class="topbar-meta">
+          <div class="user-switcher" title="Usuário ativo na sessão de demonstração (define visão e leituras de alertas)">
+            <span class="user-switcher-dot" aria-hidden="true"></span>
+            <label for="select-usuario-ativo" class="sr-only">Usuário ativo</label>
+            <select id="select-usuario-ativo" aria-label="Usuário ativo"></select>
+          </div>
+          <button type="button" class="pill-info pill-btn" id="btn-topbar-wpp" title="Configurar número remetente e testar WhatsApp (whatsapp-web.js)">
+            <span class="wpp-dot" id="topbar-wpp-dot"></span>
+            <span id="topbar-wpp-txt">WhatsApp: Modo Demo</span>
+          </button>
+          <span class="pill-info" id="pill-data-ref" title="Data de referência da simulação">Hoje: 14/12/2026</span>
+          <span class="pill-info pill-warn" id="pill-demo-ativo" hidden>Modo demonstração ativo</span>
+        </div>
+      </header>
+
+      <!-- Barra discreta do Modo Demonstração (expandível) -->
+      <section class="demo-bar" id="demo-bar" hidden aria-label="Controles do modo demonstração">
+        <div class="demo-bar-header">
+          <strong>Modo demonstração (simular falta de dados / colunas):</strong>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-demo-restaurar">Restaurar todos os dados</button>
+        </div>
+        <div class="demo-bar-actions">
+          <label class="demo-chip"><input type="checkbox" data-demo-toggle="sem_vendas" /> Remover <code>vendas</code></label>
+          <label class="demo-chip"><input type="checkbox" data-demo-toggle="sem_estoque" /> Remover <code>estoque</code></label>
+          <label class="demo-chip"><input type="checkbox" data-demo-toggle="sem_producao" /> Remover <code>producao</code></label>
+          <label class="demo-chip"><input type="checkbox" data-demo-toggle="sem_cliente" /> Vendas sem <code>cliente</code></label>
+          <label class="demo-chip"><input type="checkbox" data-demo-toggle="apenas_2026" /> Vendas só de 2026</label>
+          <label class="demo-chip"><input type="checkbox" data-demo-toggle="sem_pai_cod" /> Itens sem <code>pai_cod</code></label>
+          <label class="demo-chip"><input type="checkbox" data-demo-toggle="sem_param_atual" /> Itens sem <code>mín/máx atual</code></label>
+        </div>
+      </section>
+
+      <main class="content" id="app-content" tabindex="-1">
+        <!-- Conteúdo dinâmico renderizado pelas telas -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal reutilizável para Importação de Planilha, Conexão Totvs e Pré-visualização de Alertas -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-header">
+        <h2 id="modal-titulo">Título</h2>
+        <button type="button" class="btn-close" id="modal-fechar" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Drawer lateral para "Como chegamos nesse número" (sem cortar a tabela de itens) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-titulo">
+      <div class="drawer-header">
+        <div id="drawer-titulo-wrap">
+          <h2 id="drawer-titulo">Como chegamos nesse número</h2>
+          <div class="small muted" id="drawer-subtitulo"></div>
+        </div>
+        <div class="drawer-header-actions">
+          <button type="button" class="btn btn-sm btn-secondary" id="drawer-prev" title="Item anterior">◀ Anterior</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="drawer-next" title="Próximo item">Próximo ▶</button>
+          <button type="button" class="btn-close" id="drawer-fechar" aria-label="Fechar">&times;</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Toast de feedback rápido -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts clássicos sem ES modules (funciona via file://) -->
+  <script src="js/config.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/whatsapp.js"></script>
+  <script src="data/mock.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/requirements.js"></script>
+  <script src="js/datasources.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/ui/helpers.js"></script>
+  <script src="js/ui/cockpit.js"></script>
+  <script src="js/ui/parametros.js"></script>
+  <script src="js/ui/excecoes.js"></script>
+  <script src="js/ui/estoque.js"></script>
+  <script src="js/ui/alertas.js"></script>
+  <script src="js/ui/usuarios.js"></script>
+  <script src="js/ui/dados.js"></script>
+  <script src="js/ui/regras.js"></script>
+  <script src="js/ui/checklist.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
