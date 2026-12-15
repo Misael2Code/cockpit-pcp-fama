@@ -18,31 +18,31 @@
         nome: 'Leandro',
         perfil: 'Diretor',
         whatsapp: '+55 11 99100-0001',
-        email: 'leandro@fama.ind.br',
+        email: 'leandro@molasfama.com.br',
         ativo: true
       },
       {
-        id: 'u-carla',
-        nome: 'Carla Mendes',
-        perfil: 'PCP',
-        whatsapp: '+55 11 99100-0002',
-        email: 'carla.pcp@fama.ind.br',
-        ativo: true
-      },
-      {
-        id: 'u-roberto',
-        nome: 'Roberto Silva',
+        id: 'u-paula',
+        nome: 'Paula Martinelli Reis',
         perfil: 'Gerente de Produção',
-        whatsapp: '+55 11 99100-0003',
-        email: 'roberto.producao@fama.ind.br',
+        whatsapp: '+55 43 99999-9999',
+        email: 'paula@molasfama.com.br',
         ativo: true
       },
       {
-        id: 'u-juliana',
-        nome: 'Juliana Costa',
-        perfil: 'Comercial',
-        whatsapp: '+55 11 99100-0004',
-        email: 'juliana.comercial@fama.ind.br',
+        id: 'u-claudemir',
+        nome: 'Claudemir Rocha',
+        perfil: 'Controller',
+        whatsapp: '+55 43 9923-8401',
+        email: 'contabilidade@molasfama.com.br',
+        ativo: true
+      },
+      {
+        id: 'u-misael',
+        nome: 'Misael Dias Lima',
+        perfil: 'Admin',
+        whatsapp: '+55 27 99616-0143',
+        email: 'misael.lima@molasfama.com.br',
         ativo: true
       }
     ];
@@ -50,7 +50,7 @@
 
   function criarEstadoPadrao() {
     return {
-      usuarioAtivoId: 'u-carla',
+      usuarioAtivoId: 'u-leandro',
       usuarios: criarUsuariosPadrao()
     };
   }
